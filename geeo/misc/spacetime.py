@@ -1216,8 +1216,15 @@ def construct_time_subwindows(YEAR_MIN, YEAR_MAX, MONTH_MIN, MONTH_MAX, DOY_MIN,
     # helper to construct dict
     def add_to_result_dict(years, months, doys, start_year, end_year, start_doy, end_doy, time_start, year_center, year_offset, doy_center, doy_offset):
         year_str = f"{years[0]}-{years[-1]}" if years else f'{start_year}-{end_year}' #"0000-0000"
-        month_str = f"{months[0]:02d}-{months[-1]:02d}" if months else '01-12'
-        doy_str = f"{start_doy:03d}-{end_doy:03d}" if doys else '001-366'
+        use_global_md = DATE_MIN is None and DATE_MAX is None
+        month_str = (
+            f"{months[0]:02d}-{months[-1]:02d}" if months
+            else (f"{MONTH_MIN:02d}-{MONTH_MAX:02d}" if use_global_md and MONTH_MIN is not None and MONTH_MAX is not None else '01-12')
+        )
+        doy_str = (
+            f"{start_doy:03d}-{end_doy:03d}" if doys
+            else (f"{DOY_MIN:03d}-{DOY_MAX:03d}" if use_global_md and DOY_MIN is not None and DOY_MAX is not None else '001-366')
+        )
         key = f"Y{year_str}_M{month_str}_D{doy_str}"
         result_dict[key] = {
             "year": years if years else None,
